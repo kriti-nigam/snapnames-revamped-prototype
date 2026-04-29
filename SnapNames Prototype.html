@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapNames — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #f5f7fa;
+  min-height: 100vh;
+  color: #1e293b;
+}
+
+/* ── Shared Nav ── */
+.nav {
+  background: white;
+  border-bottom: 1px solid #e8edf2;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 1px 0 #e8edf2;
+}
+.logo { display: flex; align-items: baseline; gap: 0; cursor: pointer; }
+.logo-wrap { display: flex; flex-direction: column; }
+.logo-snap { font-size: 21px; font-weight: 800; color: #E87722; letter-spacing: -0.5px; }
+.logo-names {
+  font-size: 21px; font-weight: 800; color: #1B5FAD;
+  border: 2.5px solid #1B5FAD;
+  padding: 0 5px; letter-spacing: -0.5px; line-height: 1.2; margin-left: 1px;
+}
+.logo-sub { font-size: 9px; color: #94a3b8; letter-spacing: 0.02em; margin-top: 1px; }
+.nav-links { display: flex; gap: 28px; }
+.nav-link { font-size: 13px; color: #4a5568; text-decoration: none; font-weight: 500; cursor: pointer; transition: color 0.15s; }
+.nav-link:hover { color: #1B5FAD; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-search {
+  display: flex; align-items: center; gap: 8px;
+  border: 1.5px solid #e2e8f0; border-radius: 8px;
+  padding: 7px 13px; background: #f8fafc;
+  font-size: 13px; color: #94a3b8; width: 200px;
+  cursor: text; transition: border-color 0.15s;
+}
+.nav-search:hover { border-color: #1B5FAD; }
+.nav-icon-btn {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: #4a5568; font-weight: 500;
+  cursor: pointer; padding: 6px 10px; border-radius: 7px;
+  transition: background 0.15s, color 0.15s;
+  border: none; background: none; font-family: inherit;
+}
+.nav-icon-btn:hover { background: #f0f5ff; color: #1B5FAD; }
+.nav-login-btn {
+  padding: 7px 18px; background: #1B5FAD; color: white;
+  border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit; transition: background 0.15s;
+}
+.nav-login-btn:hover { background: #164d8f; }
+.cart-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #E87722; color: white; font-size: 10px; font-weight: 700;
+  width: 16px; height: 16px; border-radius: 50%; margin-left: -4px; margin-top: -8px;
+}
+
+/* ── Hero ── */
+.hero {
+  background: linear-gradient(135deg, #0f2d55 0%, #1B5FAD 55%, #2471c4 100%);
+  padding: 44px 48px 40px;
+  display: flex; align-items: center; gap: 48px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.hero-text { position: relative; z-index: 1; flex: 1; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.55); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; }
+.hero-title { font-size: 30px; font-weight: 800; color: white; line-height: 1.22; margin-bottom: 24px; letter-spacing: -0.5px; }
+.hero-title em { color: #ffb05c; font-style: normal; }
+.hero-search {
+  display: flex; align-items: stretch; max-width: 520px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.28); border-radius: 10px; overflow: hidden;
+}
+.hero-input {
+  flex: 1; padding: 15px 20px; font-size: 14.5px; color: #1e293b;
+  border: none; outline: none; font-family: inherit; background: white;
+}
+.hero-input::placeholder { color: #94a3b8; }
+.hero-btn {
+  padding: 0 32px; background: #E87722; color: white;
+  font-size: 14px; font-weight: 700; border: none; cursor: pointer;
+  font-family: inherit; transition: background 0.15s; letter-spacing: 0.02em;
+}
+.hero-btn:hover { background: #d06816; }
+.hero-stats { position: relative; z-index: 1; display: flex; gap: 36px; flex-shrink: 0; }
+.stat { text-align: center; }
+.stat-num { font-size: 28px; font-weight: 800; color: white; line-height: 1; letter-spacing: -1px; }
+.stat-label { font-size: 10.5px; color: rgba(255,255,255,0.5); margin-top: 5px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ── Filter Bar ── */
+.filter-section {
+  background: white; border-bottom: 1px solid #e8edf2;
+  padding: 0 48px; position: sticky; top: 58px; z-index: 90;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+.filter-inner {
+  display: flex; align-items: center; gap: 6px; height: 62px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filter-inner::-webkit-scrollbar { display: none; }
+.filter-pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 0 18px; height: 38px; border-radius: 100px;
+  border: 1.5px solid #e2e8f0; background: white;
+  font-size: 13.5px; font-weight: 500; color: #64748b;
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  flex-shrink: 0; font-family: 'Inter', sans-serif; outline: none;
+}
+.filter-pill:hover:not(.active) { border-color: #1B5FAD; color: #1B5FAD; background: #f0f5ff; }
+.filter-pill.active {
+  background: #E87722; border-color: #E87722; color: white;
+  box-shadow: 0 4px 14px rgba(232,119,34,0.35); font-weight: 600;
+}
+.pill-count {
+  font-size: 11px; font-weight: 600; padding: 2px 7px;
+  border-radius: 99px; background: #f1f5f9; color: #94a3b8;
+  transition: all 0.18s;
+}
+.filter-pill.active .pill-count { background: rgba(255,255,255,0.22); color: white; }
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; position: relative;
+}
+.live-dot::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  background: rgba(34,197,94,0.35); animation: pulse-ring 1.6s ease-out infinite;
+}
+.filter-pill.active .live-dot { background: rgba(255,255,255,0.9); }
+.filter-pill.active .live-dot::after { background: rgba(255,255,255,0.25); }
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* ── Domain Grid ── */
+.results-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 48px 0;
+}
+.results-count { font-size: 13px; color: #64748b; }
+.results-count strong { color: #1e293b; font-weight: 600; }
+.sort-control { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+.sort-select {
+  padding: 6px 10px; border: 1.5px solid #e2e8f0; border-radius: 7px;
+  font-size: 13px; color: #374151; font-family: 'Inter', sans-serif;
+  background: white; cursor: pointer; outline: none;
+}
+.sort-select:focus { border-color: #1B5FAD; }
+.domain-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 14px; padding: 16px 48px 60px;
+}
+.domain-card {
+  background: white; border: 1.5px solid #e8edf2; border-radius: 12px;
+  padding: 20px 22px; display: flex; flex-direction: column; gap: 13px;
+  cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+  animation: cardIn 0.3s ease both;
+}
+.domain-card:hover { border-color: #1B5FAD; box-shadow: 0 4px 24px rgba(27,95,173,0.1); transform: translateY(-2px); }
+@keyframes cardIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.domain-name { font-size: 15.5px; font-weight: 700; color: #1B5FAD; letter-spacing: -0.3px; }
+.domain-ext { color: #94a3b8; font-weight: 400; }
+.card-badge {
+  font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+  text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0;
+}
+.badge-hot { background: #fff3e0; color: #e65100; }
+.badge-exp { background: #e3f2fd; color: #1565c0; }
+.badge-drop { background: #f3e5f5; color: #6a1b9a; }
+.badge-last { background: #fce4ec; color: #ad1457; }
+.badge-cat { background: #e8f5e9; color: #2e7d32; }
+.badge-auction { background: #fff3cd; color: #b45309; }
+.card-meta { display: flex; gap: 18px; }
+.meta-item { display: flex; flex-direction: column; gap: 2px; }
+.meta-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; }
+.meta-value { font-size: 13px; color: #374151; font-weight: 500; }
+.card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid #f1f5f9; }
+.card-price { font-size: 18px; font-weight: 700; color: #1e293b; }
+.card-price-sub { font-size: 11px; color: #94a3b8; font-weight: 400; }
+.bid-btn {
+  padding: 8px 18px; background: #E87722; color: white; border: none; border-radius: 7px;
+  font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  transition: background 0.15s, transform 0.1s; letter-spacing: 0.02em;
+}
+.bid-btn:hover { background: #d06816; }
+.bid-btn:active { transform: scale(0.97); }
+.time-bar { display: flex; align-items: center; gap: 8px; }
+.time-label { font-size: 11px; color: #94a3b8; }
+.time-remaining { font-size: 12px; font-weight: 600; color: #ef4444; font-variant-numeric: tabular-nums; }
+.time-progress { flex: 1; height: 3px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+.time-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #E87722, #ef4444); }
+
+/* ── Detail Page ── */
+.detail-page { min-height: calc(100vh - 58px); background: #f5f7fa; }
+.detail-breadcrumb {
+  padding: 14px 40px; font-size: 12.5px; color: #94a3b8;
+  display: flex; align-items: center; gap: 6px;
+  border-bottom: 1px solid #e8edf2; background: white;
+}
+.breadcrumb-link { color: #1B5FAD; cursor: pointer; font-weight: 500; }
+.breadcrumb-link:hover { text-decoration: underline; }
+.detail-body { display: grid; grid-template-columns: 1fr 380px; gap: 20px; padding: 24px 40px; max-width: 1200px; margin: 0 auto; }
+.detail-left { display: flex; flex-direction: column; gap: 16px; }
+.detail-card { background: white; border: 1.5px solid #e8edf2; border-radius: 14px; padding: 28px; }
+
+.domain-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.domain-big-name { font-size: 34px; font-weight: 800; color: #0f2d55; letter-spacing: -1px; }
+.in-auction-badge {
+  background: linear-gradient(135deg, #E87722, #f59e0b);
+  color: white; font-size: 11px; font-weight: 700;
+  padding: 5px 14px; border-radius: 99px; letter-spacing: 0.06em;
+  text-transform: uppercase; box-shadow: 0 3px 10px rgba(232,119,34,0.35);
+}
+.domain-tags { display: flex; gap: 6px; margin-bottom: 22px; }
+.domain-tag {
+  background: #f1f5f9; color: #64748b; font-size: 12px;
+  font-weight: 500; padding: 4px 12px; border-radius: 99px;
+}
+.bid-area { display: flex; flex-direction: column; gap: 12px; }
+.bid-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-radius: 10px; border: 1.5px solid #e8edf2;
+}
+.bid-row.active-row { border-color: #1B5FAD; background: #f0f7ff; }
+.bid-row-left { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #374151; font-weight: 500; }
+.bid-amount { font-size: 26px; font-weight: 800; color: #1B5FAD; }
+.bid-amount.buy-now { color: #374151; font-size: 22px; }
+.bid-arrows { display: flex; flex-direction: column; gap: 2px; margin-left: 8px; }
+.bid-arrow {
+  width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid #e2e8f0; border-radius: 5px; cursor: pointer;
+  background: white; color: #64748b; font-size: 12px; transition: all 0.15s;
+}
+.bid-arrow:hover { border-color: #1B5FAD; color: #1B5FAD; background: #f0f5ff; }
+.add-to-cart-btn {
+  width: 100%; padding: 16px; background: #1B5FAD; color: white;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: background 0.15s;
+  letter-spacing: 0.02em; margin-top: 4px;
+}
+.add-to-cart-btn:hover { background: #164d8f; }
+.place-bid-btn {
+  width: 100%; padding: 16px; background: #E87722; color: white;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: background 0.15s;
+  letter-spacing: 0.02em;
+}
+.place-bid-btn:hover { background: #d06816; }
+.detail-actions { display: flex; gap: 16px; margin-top: 8px; }
+.detail-action-link { font-size: 13px; color: #1B5FAD; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.detail-action-link:hover { text-decoration: underline; }
+.timer-notice { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #64748b; margin-bottom: 20px; }
+.timer-notice strong { color: #ef4444; }
+
+/* Domain Details grid */
+.detail-info-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px;
+}
+.detail-info-card {
+  border: 1.5px solid #e8edf2; border-radius: 10px; padding: 16px;
+  display: flex; flex-direction: column; gap: 6px; background: #fafbfc;
+}
+.detail-info-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; }
+.detail-info-value { font-size: 14px; color: #1e293b; font-weight: 600; }
+.detail-info-link { font-size: 13px; color: #1B5FAD; font-weight: 500; cursor: pointer; }
+.detail-info-link:hover { text-decoration: underline; }
+.detail-info-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── Score Panel ── */
+.score-panel { background: white; border: 1.5px solid #e8edf2; border-radius: 14px; padding: 24px; }
+.score-eyebrow { font-size: 10.5px; font-weight: 700; color: #E87722; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+.score-title { font-size: 20px; font-weight: 800; color: #0f2d55; margin-bottom: 20px; }
+.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.score-item {
+  display: flex; align-items: center; gap: 12px;
+  border: 1.5px solid #e8edf2; border-radius: 10px; padding: 12px 14px; background: #fafbfc;
+}
+.score-ring {
+  width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #1B5FAD;
+  border: 3px solid #1B5FAD; background: white; position: relative;
+}
+.score-ring.high { color: #059669; border-color: #059669; }
+.score-ring.med { color: #1B5FAD; border-color: #1B5FAD; }
+.score-name { font-size: 10.5px; font-weight: 600; color: #94a3b8; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.highlights-panel { background: linear-gradient(160deg, #f0f7ff 0%, #fef6ee 100%); border: 1.5px solid #d4e6f8; border-radius: 14px; padding: 24px; }
+.highlights-eyebrow { font-size: 10.5px; font-weight: 700; color: #94a3b8; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+.highlights-title { font-size: 18px; font-weight: 800; color: #0f2d55; margin-bottom: 16px; }
+.highlight-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+.highlight-item:last-child { border-bottom: none; }
+.highlight-num {
+  width: 22px; height: 22px; border-radius: 50%; background: #f0f7ff;
+  color: #1B5FAD; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.highlight-text { font-size: 13.5px; color: #374151; }
+
+/* ── Bid Modal Overlay ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(10, 25, 50, 0.6);
+  backdrop-filter: blur(4px); z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-box {
+  background: white; border-radius: 20px; width: 500px; max-width: 95vw;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+  animation: slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+@keyframes slideUp { from { opacity:0; transform: translateY(30px) scale(0.96); } to { opacity:1; transform: translateY(0) scale(1); } }
+.modal-header {
+  padding: 24px 28px 0; display: flex; align-items: flex-start; justify-content: space-between;
+}
+.modal-title { font-size: 22px; font-weight: 800; color: #0f2d55; }
+.modal-domain-name { font-size: 14px; color: #64748b; margin-top: 4px; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #e2e8f0;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #94a3b8; font-size: 16px; background: white; transition: all 0.15s;
+  flex-shrink: 0; font-family: inherit;
+}
+.modal-close:hover { background: #f1f5f9; color: #1e293b; }
+.modal-body { padding: 24px 28px; }
+.modal-step { display: none; }
+.modal-step.active { display: block; }
+.bid-input-wrap {
+  background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px;
+  padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center;
+  gap: 10px; transition: border-color 0.2s;
+}
+.bid-input-wrap:focus-within { border-color: #1B5FAD; background: white; }
+.bid-input-currency { font-size: 22px; font-weight: 700; color: #94a3b8; }
+.bid-input {
+  flex: 1; font-size: 28px; font-weight: 800; color: #0f2d55;
+  border: none; outline: none; background: transparent; font-family: inherit;
+  width: 100%;
+}
+.bid-input::placeholder { color: #cbd5e1; }
+.bid-note { font-size: 12.5px; color: #94a3b8; margin-bottom: 20px; }
+.bid-note strong { color: #374151; }
+.bid-summary {
+  background: #f8fafc; border-radius: 10px; padding: 14px 16px;
+  margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.bid-summary-row { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; }
+.bid-summary-row strong { color: #1e293b; font-weight: 600; }
+.bid-summary-row.total { border-top: 1px solid #e2e8f0; padding-top: 8px; font-weight: 600; color: #1e293b; font-size: 14px; }
+.modal-primary-btn {
+  width: 100%; padding: 15px; background: #E87722; color: white;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: background 0.15s;
+}
+.modal-primary-btn:hover { background: #d06816; }
+.modal-primary-btn.blue { background: #1B5FAD; }
+.modal-primary-btn.blue:hover { background: #164d8f; }
+.modal-secondary-btn {
+  width: 100%; padding: 12px; background: white; color: #64748b;
+  border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px;
+  font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s;
+  margin-top: 10px;
+}
+.modal-secondary-btn:hover { border-color: #1B5FAD; color: #1B5FAD; }
+.modal-footer { padding: 0 28px 24px; }
+
+/* Progress Steps */
+.modal-steps {
+  display: flex; align-items: center; gap: 0; margin-bottom: 24px;
+}
+.step-item { display: flex; align-items: center; flex: 1; }
+.step-circle {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #e2e8f0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #94a3b8; background: white;
+  flex-shrink: 0; transition: all 0.3s;
+}
+.step-circle.active { border-color: #E87722; background: #E87722; color: white; }
+.step-circle.done { border-color: #1B5FAD; background: #1B5FAD; color: white; }
+.step-line { flex: 1; height: 2px; background: #e2e8f0; margin: 0 4px; }
+.step-line.done { background: #1B5FAD; }
+.step-label { font-size: 10.5px; font-weight: 600; color: #94a3b8; margin-top: 5px; text-align: center; }
+
+/* ── Auth Screen ── */
+.auth-page {
+  min-height: calc(100vh - 58px); background: #f5f7fa;
+  display: flex; flex-direction: column;
+}
+.auth-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
+.auth-card {
+  background: white; border: 1.5px solid #e8edf2; border-radius: 20px;
+  padding: 40px 44px; width: 480px; max-width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+}
+.auth-logo { display: flex; align-items: baseline; gap: 0; margin-bottom: 28px; }
+.auth-title { font-size: 24px; font-weight: 800; color: #0f2d55; margin-bottom: 8px; }
+.auth-subtitle { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+.auth-tabs { display: flex; gap: 0; border: 1.5px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 28px; }
+.auth-tab {
+  flex: 1; padding: 10px; text-align: center; font-size: 13.5px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; color: #64748b; background: white;
+  border: none; font-family: inherit;
+}
+.auth-tab.active { background: #1B5FAD; color: white; }
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: #374151; }
+.form-input {
+  padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 9px;
+  font-size: 14px; color: #1e293b; font-family: inherit; outline: none;
+  transition: border-color 0.15s; background: #fafbfc;
+}
+.form-input:focus { border-color: #1B5FAD; background: white; }
+.form-input::placeholder { color: #94a3b8; }
+.form-row { display: flex; gap: 12px; }
+.form-row .form-group { flex: 1; }
+.form-options { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.form-check { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #4a5568; cursor: pointer; }
+.form-check input { width: 15px; height: 15px; accent-color: #1B5FAD; }
+.form-link { font-size: 13px; color: #1B5FAD; cursor: pointer; font-weight: 500; }
+.form-link:hover { text-decoration: underline; }
+.form-submit {
+  width: 100%; padding: 14px; background: #1B5FAD; color: white;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: background 0.15s;
+}
+.form-submit:hover { background: #164d8f; }
+.form-divider { text-align: center; font-size: 13px; color: #94a3b8; margin: 18px 0; position: relative; }
+.form-divider::before, .form-divider::after {
+  content: ''; position: absolute; top: 50%; width: calc(50% - 20px);
+  height: 1px; background: #e2e8f0;
+}
+.form-divider::before { left: 0; }
+.form-divider::after { right: 0; }
+.form-create { text-align: center; font-size: 13px; color: #64748b; margin-top: 16px; }
+.auth-footer {
+  padding: 28px 48px; background: white; border-top: 1px solid #e8edf2;
+  text-align: center; font-size: 12px; color: #94a3b8;
+}
+.auth-footer-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+.auth-footer-link { color: #1B5FAD; cursor: pointer; }
+.auth-footer-link:hover { text-decoration: underline; }
+
+/* ── Success Screen ── */
+.success-page {
+  min-height: calc(100vh - 58px); background: #f5f7fa;
+  display: flex; align-items: center; justify-content: center; padding: 48px 24px;
+}
+.success-card {
+  background: white; border: 1.5px solid #e8edf2; border-radius: 24px;
+  padding: 52px 52px; width: 560px; max-width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.08); text-align: center;
+  animation: cardIn 0.4s ease;
+}
+.success-icon-wrap {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, #1B5FAD, #2471c4);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px; box-shadow: 0 8px 24px rgba(27,95,173,0.35);
+}
+.success-check {
+  width: 38px; height: 38px; color: white;
+}
+.success-title { font-size: 28px; font-weight: 800; color: #0f2d55; margin-bottom: 10px; letter-spacing: -0.5px; }
+.success-subtitle { font-size: 15px; color: #64748b; margin-bottom: 32px; line-height: 1.6; }
+.success-domain-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #f0f7ff; border: 1.5px solid #c7ddf8; border-radius: 12px;
+  padding: 14px 24px; margin-bottom: 32px;
+}
+.success-domain-name { font-size: 22px; font-weight: 800; color: #1B5FAD; letter-spacing: -0.5px; }
+.success-bid-amount {
+  display: inline-block; background: #fff3e0; color: #E87722;
+  font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
+}
+.success-details {
+  background: #f8fafc; border-radius: 12px; padding: 20px 24px;
+  margin-bottom: 28px; text-align: left; display: flex; flex-direction: column; gap: 12px;
+}
+.success-detail-row { display: flex; justify-content: space-between; font-size: 14px; }
+.success-detail-row span:first-child { color: #64748b; }
+.success-detail-row span:last-child { font-weight: 600; color: #1e293b; }
+.success-detail-row.highlight span:last-child { color: #1B5FAD; }
+.success-actions { display: flex; gap: 12px; }
+.success-btn {
+  flex: 1; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.success-btn.primary { background: #1B5FAD; color: white; border: none; }
+.success-btn.primary:hover { background: #164d8f; }
+.success-btn.secondary { background: white; color: #64748b; border: 1.5px solid #e2e8f0; }
+.success-btn.secondary:hover { border-color: #1B5FAD; color: #1B5FAD; }
+.success-confetti { font-size: 32px; margin-bottom: 16px; animation: bounce 1s ease infinite; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e8edf2 50%, #f1f5f9 75%);
+  background-size: 200% 100%; animation: shimmer 1.3s infinite; border-radius: 6px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skel-card { background: white; border: 1.5px solid #e8edf2; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 13px; }
+
+/* Footer */
+.site-footer { background: white; border-top: 1px solid #e8edf2; padding: 24px 40px; text-align: center; }
+.site-footer-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+.site-footer-link { font-size: 12px; color: #1B5FAD; cursor: pointer; }
+.site-footer-link:hover { text-decoration: underline; }
+.site-footer-copy { font-size: 11.5px; color: #94a3b8; }
+
+/* Responsive tweaks */
+@media (max-width: 900px) {
+  .detail-body { grid-template-columns: 1fr; }
+  .hero { flex-direction: column; gap: 28px; padding: 32px 24px; }
+  .hero-stats { justify-content: center; }
+  .domain-grid { padding: 16px 24px 48px; }
+  .results-meta { padding: 16px 24px 0; }
+  .filter-section { padding: 0 24px; }
+  .detail-info-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+<template id="__bundler_thumbnail" data-bg-color="#1B5FAD">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <!-- Nav bar -->
+    <rect width="1200" height="800" fill="#f5f7fa"/>
+    <rect width="1200" height="58" fill="white"/>
+    <!-- Logo -->
+    <text x="48" y="38" font-family="sans-serif" font-size="22" font-weight="800" fill="#E87722">Snap</text>
+    <rect x="100" y="14" width="72" height="28" rx="2" fill="none" stroke="#1B5FAD" stroke-width="2.5"/>
+    <text x="104" y="34" font-family="sans-serif" font-size="22" font-weight="800" fill="#1B5FAD">NAMES</text>
+    <!-- Hero -->
+    <rect y="58" width="1200" height="180" fill="#1B5FAD"/>
+    <text x="48" y="140" font-family="sans-serif" font-size="32" font-weight="800" fill="white">Find the domain you want,</text>
+    <text x="48" y="180" font-family="sans-serif" font-size="32" font-weight="800" fill="#ffb05c">even when it's taken.</text>
+    <!-- Search bar -->
+    <rect x="48" y="195" width="420" height="44" rx="8" fill="white"/>
+    <rect x="468" y="195" width="120" height="44" rx="0" fill="#E87722"/>
+    <!-- Filter pills -->
+    <rect y="238" width="1200" height="62" fill="white"/>
+    <rect x="48" y="258" width="140" height="36" rx="99" fill="#E87722"/>
+    <rect x="200" y="258" width="160" height="36" rx="99" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <rect x="372" y="258" width="160" height="36" rx="99" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <rect x="544" y="258" width="130" height="36" rx="99" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <!-- Cards -->
+    <rect x="48" y="326" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="334" y="326" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="620" y="326" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="906" y="326" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="48" y="476" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="334" y="476" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="620" y="476" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <rect x="906" y="476" width="270" height="130" rx="12" fill="white" stroke="#e8edf2" stroke-width="1.5"/>
+    <!-- Bid buttons -->
+    <rect x="262" y="422" width="56" height="26" rx="6" fill="#E87722"/>
+    <rect x="548" y="422" width="56" height="26" rx="6" fill="#E87722"/>
+    <rect x="834" y="422" width="56" height="26" rx="6" fill="#E87722"/>
+    <rect x="1120" y="422" width="56" height="26" rx="6" fill="#E87722"/>
+  </svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ═══════════════════════════════════════════
+   ICONS
+═══════════════════════════════════════════ */
+const Icon = {
+  Search: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9z" clipRule="evenodd"/>
+    </svg>
+  ),
+  Cart: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M1 1.75A.75.75 0 0 1 1.75 1h1.628a1.75 1.75 0 0 1 1.734 1.51L5.18 3a65.25 65.25 0 0 1 13.36 1.412.75.75 0 0 1 .58.875 48.645 48.645 0 0 1-1.618 6.2.75.75 0 0 1-.712.513H6a2.503 2.503 0 0 0-2.292 1.5H17.25a.75.75 0 0 1 0 1.5H2.76a.75.75 0 0 1-.748-.807 4.002 4.002 0 0 1 2.716-3.486L3.626 2.716a.25.25 0 0 0-.248-.216H1.75A.75.75 0 0 1 1 1.75z"/>
+    </svg>
+  ),
+  Support: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM8.94 6.94a.75.75 0 1 1-1.061-1.061 3 3 0 1 1 2.871 5.026v.345a.75.75 0 0 1-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 1 0 8.94 6.94zM10 15a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clipRule="evenodd"/>
+    </svg>
+  ),
+  User: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M10 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.465 14.493a1.23 1.23 0 0 0 .41 1.412A9.957 9.957 0 0 0 10 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 0 0-13.074.003z"/>
+    </svg>
+  ),
+  Bell: () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
+  ),
+  Eye: () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  ),
+  ChevronRight: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02z" clipRule="evenodd"/>
+    </svg>
+  ),
+  Check: () => (
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="success-check">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  ),
+  Flame: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M12.395 2.553a1 1 0 0 0-1.45-.385c-.345.23-.614.572-.822.99-.214.43-.31.9-.33 1.398-.05 1.29.033 2.468.033 3.333 0 .74-.59 1.35-1.33 1.35a1.34 1.34 0 0 1-1.194-.737C6.792 7.52 6.5 6.5 6.5 5c0-.314-.37-.504-.614-.31C4.174 6.05 3 8.065 3 10.5 3 14.642 6.134 18 10 18s7-3.358 7-7.5c0-3.13-1.664-5.665-4-7.25a1 1 0 0 0-.605-.197z"/>
+    </svg>
+  ),
+  Clock: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm.75-11.25a.75.75 0 0 0-1.5 0v4.59l-2.1 2.1a.75.75 0 1 0 1.06 1.06l2.47-2.47a.75.75 0 0 0 .22-.53V6.75z" clipRule="evenodd"/>
+    </svg>
+  ),
+  Star: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z"/>
+    </svg>
+  ),
+  Bolt: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0 1 12 2v5h4a1 1 0 0 1 .82 1.573l-7 10A1 1 0 0 1 8 18v-5H4a1 1 0 0 1-.82-1.573l7-10a1 1 0 0 1 1.12-.38z" clipRule="evenodd"/>
+    </svg>
+  ),
+  Grid: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M5 3a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5zm0 8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H5zm6-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V5zm2 6a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-2z"/>
+    </svg>
+  ),
+  ArrowUp: () => (
+    <svg width="10" height="10" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M9.47 4.22a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L10.75 6.56v10.19a.75.75 0 0 1-1.5 0V6.56L6.03 9.78a.75.75 0 0 1-1.06-1.06l4.5-4.5z" clipRule="evenodd"/>
+    </svg>
+  ),
+  ArrowDown: () => (
+    <svg width="10" height="10" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v10.19l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 1 1 1.06-1.06l3.22 3.22V3.75A.75.75 0 0 1 10 3z" clipRule="evenodd"/>
+    </svg>
+  ),
+  Trophy: () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M11.25 3.375c0-.621.504-1.125 1.125-1.125h.75c.621 0 1.125.504 1.125 1.125v.375h1.875c.621 0 1.125.504 1.125 1.125v.375h1.5a.75.75 0 0 1 .75.75v1.5a4.5 4.5 0 0 1-4.5 4.5 4.5 4.5 0 0 1-1.5-.254V12a2.25 2.25 0 0 0-2.25-2.25h-.75A2.25 2.25 0 0 0 8.25 12v.521A4.5 4.5 0 0 1 3 8.25V6.75a.75.75 0 0 1 .75-.75h1.5V5.625c0-.621.504-1.125 1.125-1.125H8.25V3.375zm4.5.375v2.25h.375l.375-.001A3 3 0 0 0 19.5 9V7.5h-.75V3.75h-3zm-7.5 0H5.25v3.75H4.5V9a3 3 0 0 0 3 3v-1.5H7.5a.75.75 0 0 1-.75-.75V3.75zM12 13.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm0 6a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5z"/>
+    </svg>
+  ),
+};
+
+/* ═══════════════════════════════════════════
+   SHARED: LOGO + NAV
+═══════════════════════════════════════════ */
+function Logo({ onClick }) {
+  return (
+    <div className="logo-wrap" onClick={onClick} style={{cursor:'pointer'}}>
+      <div style={{display:'flex', alignItems:'baseline'}}>
+        <span className="logo-snap">Snap</span>
+        <span className="logo-names">NAMES</span>
+      </div>
+      <div className="logo-sub">by Network Solutions</div>
+    </div>
+  );
+}
+
+function Nav({ screen, navigate, cartCount = 1 }) {
+  return (
+    <nav className="nav">
+      <Logo onClick={() => navigate('home')} />
+      {screen === 'home' && (
+        <div className="nav-links">
+          {['Buyer Dashboard','Inventory','Financial Center','Bulk Tools','My Account','How it Works'].map(l => (
+            <span key={l} className="nav-link">{l}</span>
+          ))}
+        </div>
+      )}
+      {screen === 'detail' && (
+        <div className="nav-links">
+          {['Buyer Dashboard','Inventory','Financial Center','Bulk Tools','My Account','How it Works'].map(l => (
+            <span key={l} className="nav-link">{l}</span>
+          ))}
+        </div>
+      )}
+      <div className="nav-right">
+        <div className="nav-search">
+          <Icon.Search /><span>Search Domains</span>
+        </div>
+        <button className="nav-icon-btn"><Icon.Support /></button>
+        <button className="nav-icon-btn" onClick={() => navigate('home')}>
+          <Icon.Cart />
+          {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+        </button>
+        <button className="nav-login-btn" onClick={() => navigate('login')}>
+          <span style={{display:'flex',alignItems:'center',gap:6}}><Icon.User /> Log In</span>
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN 1: HOME
+═══════════════════════════════════════════ */
+const domainData = {
+  hot: [
+    { name: 'CryptoVault', ext: '.io', price: '$4,200', bids: 18, age: '8 yrs', pr: 'DA 52', time: '02:14:33', pct: 85, badge: 'badge-hot', label: 'HOT' },
+    { name: 'GrowthHack', ext: '.com', price: '$7,800', bids: 31, age: '11 yrs', pr: 'DA 61', time: '04:02:10', pct: 72, badge: 'badge-hot', label: 'HOT' },
+    { name: 'NexaCloud', ext: '.com', price: '$2,950', bids: 9, age: '6 yrs', pr: 'DA 44', time: '08:45:20', pct: 55, badge: 'badge-hot', label: 'HOT' },
+    { name: 'PixelForge', ext: '.io', price: '$1,400', bids: 5, age: '4 yrs', pr: 'DA 38', time: '12:00:00', pct: 40, badge: 'badge-hot', label: 'HOT' },
+    { name: 'TrustLayer', ext: '.com', price: '$3,100', bids: 12, age: '9 yrs', pr: 'DA 55', time: '00:58:14', pct: 95, badge: 'badge-hot', label: 'HOT' },
+    { name: 'VelocityAI', ext: '.com', price: '$5,600', bids: 22, age: '7 yrs', pr: 'DA 48', time: '06:30:00', pct: 62, badge: 'badge-hot', label: 'HOT' },
+  ],
+  expired: [
+    { name: 'BlueprintPro', ext: '.com', price: '$890', bids: 3, age: '12 yrs', pr: 'DA 41', time: null, pct: 0, badge: 'badge-exp', label: 'EXPIRED' },
+    { name: 'MarketEdge', ext: '.net', price: '$540', bids: 1, age: '15 yrs', pr: 'DA 29', time: null, pct: 0, badge: 'badge-exp', label: 'EXPIRED' },
+    { name: 'DataBridge', ext: '.co', price: '$1,200', bids: 6, age: '9 yrs', pr: 'DA 50', time: null, pct: 0, badge: 'badge-exp', label: 'EXPIRED' },
+    { name: 'PulseMetric', ext: '.com', price: '$720', bids: 2, age: '5 yrs', pr: 'DA 33', time: null, pct: 0, badge: 'badge-exp', label: 'EXPIRED' },
+    { name: 'doordie', ext: '.com', price: '$2,000', bids: 7, age: '1 yr 1m', pr: 'DA 22', time: '246d 0h', pct: 8, badge: 'badge-auction', label: 'IN AUCTION' },
+  ],
+  drop: [
+    { name: 'StackBase', ext: '.com', price: '$12', bids: 0, age: '3 yrs', pr: 'DA 22', time: '23:59:00', pct: 20, badge: 'badge-drop', label: 'NEW DROP' },
+    { name: 'EchoSphere', ext: '.io', price: '$69', bids: 2, age: '5 yrs', pr: 'DA 31', time: '22:10:40', pct: 28, badge: 'badge-drop', label: 'NEW DROP' },
+    { name: 'ForgeLink', ext: '.com', price: '$180', bids: 5, age: '8 yrs', pr: 'DA 45', time: '19:44:00', pct: 38, badge: 'badge-drop', label: 'TOP DROP' },
+    { name: 'NimbusHQ', ext: '.com', price: '$420', bids: 9, age: '6 yrs', pr: 'DA 48', time: '14:20:00', pct: 52, badge: 'badge-drop', label: 'TOP DROP' },
+  ],
+  last: [
+    { name: 'LaunchPad', ext: '.com', price: '$3,800', bids: 14, age: '10 yrs', pr: 'DA 58', time: '00:12:47', pct: 99, badge: 'badge-last', label: 'ENDING' },
+    { name: 'CoreVault', ext: '.io', price: '$1,900', bids: 8, age: '7 yrs', pr: 'DA 46', time: '00:28:00', pct: 98, badge: 'badge-last', label: 'ENDING' },
+    { name: 'ApexStream', ext: '.com', price: '$6,200', bids: 27, age: '13 yrs', pr: 'DA 63', time: '00:44:12', pct: 96, badge: 'badge-last', label: 'ENDING' },
+  ],
+  categories: [
+    { name: 'TechStartups', ext: '.com', price: '$2,100', bids: 7, age: '8 yrs', pr: 'DA 44', time: '18:00:00', pct: 44, badge: 'badge-cat', label: 'TECH' },
+    { name: 'HealthFirst', ext: '.com', price: '$3,400', bids: 11, age: '11 yrs', pr: 'DA 52', time: '16:00:00', pct: 48, badge: 'badge-cat', label: 'HEALTH' },
+    { name: 'GreenFuture', ext: '.io', price: '$990', bids: 4, age: '4 yrs', pr: 'DA 36', time: '20:00:00', pct: 36, badge: 'badge-cat', label: 'GREEN' },
+    { name: 'FinancePro', ext: '.com', price: '$5,500', bids: 21, age: '14 yrs', pr: 'DA 67', time: '10:00:00', pct: 60, badge: 'badge-cat', label: 'FINANCE' },
+  ],
+};
+const filterCounts = { hot: '2,847', expired: '14,302', drop: '891', last: '124', categories: '6,400' };
+const filterDefs = [
+  { id: 'hot',        label: 'Hot Picks',         Icon: Icon.Flame, live: true  },
+  { id: 'expired',    label: 'Expired Domains',   Icon: Icon.Clock, live: false },
+  { id: 'drop',       label: 'Best of the Drop',  Icon: Icon.Star,  live: false },
+  { id: 'last',       label: 'Last Chance',       Icon: Icon.Bolt,  live: true  },
+  { id: 'categories', label: 'Top Categories',    Icon: Icon.Grid,  live: false },
+];
+
+function SkeletonCard() {
+  return (
+    <div className="skel-card">
+      <div style={{display:'flex',justifyContent:'space-between'}}>
+        <div className="skeleton" style={{height:18,width:'55%'}}></div>
+        <div className="skeleton" style={{height:18,width:60,borderRadius:99}}></div>
+      </div>
+      <div style={{display:'flex',gap:18}}>
+        {[0,1,2].map(i => (
+          <div key={i} style={{display:'flex',flexDirection:'column',gap:4}}>
+            <div className="skeleton" style={{height:10,width:36}}></div>
+            <div className="skeleton" style={{height:13,width:50}}></div>
+          </div>
+        ))}
+      </div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingTop:8,borderTop:'1px solid #f1f5f9'}}>
+        <div className="skeleton" style={{height:20,width:70}}></div>
+        <div className="skeleton" style={{height:32,width:80,borderRadius:7}}></div>
+      </div>
+    </div>
+  );
+}
+
+function DomainCard({ d, idx, onBid, onDetail }) {
+  return (
+    <div className="domain-card" style={{animationDelay:`${idx*45}ms`}} onClick={() => onDetail && onDetail(d)}>
+      <div className="card-top">
+        <div className="domain-name">{d.name}<span className="domain-ext">{d.ext}</span></div>
+        <span className={`card-badge ${d.badge}`}>{d.label}</span>
+      </div>
+      <div className="card-meta">
+        <div className="meta-item"><span className="meta-label">Age</span><span className="meta-value">{d.age}</span></div>
+        <div className="meta-item"><span className="meta-label">Authority</span><span className="meta-value">{d.pr}</span></div>
+        <div className="meta-item"><span className="meta-label">Bids</span><span className="meta-value">{d.bids}</span></div>
+      </div>
+      {d.time && (
+        <div className="time-bar">
+          <span className="time-label">Ends in</span>
+          <span className="time-remaining">{d.time}</span>
+          <div className="time-progress"><div className="time-fill" style={{width:`${d.pct}%`}}></div></div>
+        </div>
+      )}
+      <div className="card-footer">
+        <div>
+          <div className="card-price">{d.price} <span className="card-price-sub">current bid</span></div>
+        </div>
+        <button className="bid-btn" onClick={e => { e.stopPropagation(); onBid(d); }}>Place Bid</button>
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen({ navigate }) {
+  const [active, setActive] = useState('hot');
+  const [loading, setLoading] = useState(false);
+  const [displayed, setDisplayed] = useState(domainData.hot);
+
+  function handleFilter(id) {
+    if (id === active) return;
+    setLoading(true); setActive(id);
+    setTimeout(() => { setDisplayed(domainData[id]); setLoading(false); }, 480);
+  }
+
+  return (
+    <div>
+      <Nav screen="home" navigate={navigate} />
+      {/* Hero */}
+      <div className="hero">
+        <div className="hero-text">
+          <div className="hero-eyebrow">Domain Marketplace</div>
+          <div className="hero-title">Find the domain you want,<br/><em>even when it's taken.</em></div>
+          <div className="hero-search">
+            <input className="hero-input" placeholder="Search for your perfect domain name…" />
+            <button className="hero-btn">Search</button>
+          </div>
+        </div>
+        <div className="hero-stats">
+          {[['4.2M+','Domains listed'],['$180M+','Sold to date'],['98K','Active auctions']].map(([n,l]) => (
+            <div className="stat" key={l}>
+              <div className="stat-num">{n}</div>
+              <div className="stat-label">{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Filter Bar */}
+      <div className="filter-section">
+        <div className="filter-inner">
+          {filterDefs.map(f => (
+            <button key={f.id} className={`filter-pill ${active===f.id?'active':''}`} onClick={() => handleFilter(f.id)}>
+              <f.Icon />
+              {f.label}
+              {f.live && <span className="live-dot"></span>}
+              <span className="pill-count">{filterCounts[f.id]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {/* Results */}
+      <div className="results-meta">
+        <div className="results-count">
+          {loading ? <span>Loading…</span> : <><strong>{filterCounts[active]}</strong> {filterDefs.find(f=>f.id===active)?.label} available</>}
+        </div>
+        <div className="sort-control">
+          Sort by
+          <select className="sort-select">
+            <option>Most Bids</option>
+            <option>Price: Low to High</option>
+            <option>Price: High to Low</option>
+            <option>Newest</option>
+          </select>
+        </div>
+      </div>
+      <div className="domain-grid">
+        {loading
+          ? Array.from({length:6}).map((_,i) => <SkeletonCard key={i} />)
+          : displayed.map((d,i) => (
+              <DomainCard key={d.name+d.ext} d={d} idx={i}
+                onBid={() => navigate('login', { intent: 'bid', domain: d })}
+                onDetail={() => navigate('detail', { domain: d })}
+              />
+            ))
+        }
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN 2: DOMAIN DETAIL
+═══════════════════════════════════════════ */
+const doordie = {
+  name: 'doordie', ext: '.com', price: '$79.00', buyNow: '$2,000.00',
+  bids: 7, age: '1y 1m', source: 'Private Seller', traffic: '2000',
+  parking: '$2.00', registrar: 'whois', expiry: '30-Dec-2026, 12:20 PM EST',
+  tags: ['Entertainment', 'Horror'],
+  scores: [
+    { label: 'Brandability', val: 70, level: 'med' },
+    { label: 'Global Appeal', val: 60, level: 'med' },
+    { label: 'Industry Fit', val: 65, level: 'med' },
+    { label: 'Memorability', val: 75, level: 'high' },
+    { label: 'Pronunciation', val: 85, level: 'high' },
+    { label: 'Visual Appeal', val: 70, level: 'med' },
+  ],
+  highlights: [
+    'Short and easy to remember domain',
+    'Strong emotional and visual impact',
+    'Clear and direct wording',
+    'Memorable and punchy phrase',
+    'Excellent for horror or thriller themes',
+    'Good for brand with bold identity',
+  ]
+};
+
+function DetailScreen({ navigate, domain }) {
+  // Merge clicked card data with full doordie detail (provides scores, highlights, etc.)
+  const d = domain ? { ...doordie, ...domain } : doordie;
+  const [bidAmount, setBidAmount] = useState(79);
+  const [showBidModal, setShowBidModal] = useState(false);
+
+  return (
+    <div className="detail-page">
+      <Nav screen="detail" navigate={navigate} cartCount={1} />
+      {/* Breadcrumb */}
+      <div className="detail-breadcrumb">
+        <span className="breadcrumb-link" onClick={() => navigate('home')}>Home</span>
+        <Icon.ChevronRight />
+        <span className="breadcrumb-link" onClick={() => navigate('home')}>Auction Domains</span>
+        <Icon.ChevronRight />
+        <span style={{color:'#374151',fontWeight:600}}>{d.name}{d.ext}</span>
+      </div>
+
+      <div className="detail-body">
+        {/* LEFT */}
+        <div className="detail-left">
+          {/* Main bid card */}
+          <div className="detail-card">
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16,flexWrap:'wrap'}}>
+              <div style={{display:'flex',alignItems:'center',gap:6,fontSize:13,color:'#64748b'}}>
+                <Icon.Clock />
+                <span>Join by <strong style={{color:'#ef4444'}}>{d.expiry}</strong></span>
+              </div>
+              <span className="in-auction-badge" style={{marginLeft:'auto'}}>In Auction</span>
+            </div>
+
+            <div className="domain-header">
+              <div className="domain-big-name">{d.name}{d.ext}</div>
+            </div>
+            <div className="domain-tags">
+              {d.tags.map(t => <span key={t} className="domain-tag">{t}</span>)}
+            </div>
+
+            <div className="bid-area">
+              {/* Current max bid row */}
+              <div className="bid-row active-row">
+                <div className="bid-row-left">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="#1B5FAD"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z"/></svg>
+                  <span style={{color:'#1B5FAD',fontWeight:600}}>Your Max Bid:</span>
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:6}}>
+                  <span className="bid-amount">${bidAmount}.00</span>
+                  <div className="bid-arrows">
+                    <button className="bid-arrow" onClick={() => setBidAmount(b => b + 1)}><Icon.ArrowUp /></button>
+                    <button className="bid-arrow" onClick={() => setBidAmount(b => Math.max(79, b - 1))}><Icon.ArrowDown /></button>
+                  </div>
+                </div>
+              </div>
+              {/* Buy Now row */}
+              <div className="bid-row">
+                <div className="bid-row-left">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="#E87722"><path d="M1 1.75A.75.75 0 0 1 1.75 1h1.628a1.75 1.75 0 0 1 1.734 1.51L5.18 3a65.25 65.25 0 0 1 13.36 1.412.75.75 0 0 1 .58.875 48.645 48.645 0 0 1-1.618 6.2.75.75 0 0 1-.712.513H6a2.503 2.503 0 0 0-2.292 1.5H17.25a.75.75 0 0 1 0 1.5H2.76a.75.75 0 0 1-.748-.807 4.002 4.002 0 0 1 2.716-3.486L3.626 2.716a.25.25 0 0 0-.248-.216H1.75A.75.75 0 0 1 1 1.75z"/></svg>
+                  <span style={{color:'#64748b',fontWeight:500}}>Price:</span>
+                </div>
+                <span className="bid-amount buy-now">{d.buyNow}</span>
+              </div>
+
+              <div style={{display:'flex', gap:10}}>
+                <button className="place-bid-btn" style={{flex:1}} onClick={() => navigate('login', {intent:'bid', domain: d, bidAmount})}>
+                  Place Bid — ${bidAmount}.00
+                </button>
+                <button className="add-to-cart-btn" style={{flex:1, margin:0}} onClick={() => navigate('login', {intent:'cart', domain: d})}>
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+
+            <div className="detail-actions" style={{marginTop:16}}>
+              <span className="detail-action-link"><Icon.Bell /> Notifications</span>
+              <span className="detail-action-link"><Icon.Eye /> Watch This Domain</span>
+            </div>
+          </div>
+
+          {/* Domain Details */}
+          <div className="detail-card">
+            <div style={{fontSize:11,fontWeight:700,color:'#94a3b8',letterSpacing:'0.1em',textTransform:'uppercase',marginBottom:16}}>Domain Details</div>
+            <div className="detail-info-grid">
+              <div className="detail-info-card">
+                <div className="detail-info-label">Registrar Info</div>
+                <div className="detail-info-link">whois ↗</div>
+              </div>
+              <div className="detail-info-card">
+                <div className="detail-info-label">Source</div>
+                <div className="detail-info-value">Private Seller</div>
+              </div>
+              <div className="detail-info-card">
+                <div className="detail-info-label">Age</div>
+                <div className="detail-info-value">{d.age}</div>
+              </div>
+              <div className="detail-info-card">
+                <div className="detail-info-label">Traffic</div>
+                <div className="detail-info-value">{d.traffic} <span style={{fontSize:12,color:'#94a3b8'}}>↗</span></div>
+              </div>
+            </div>
+            <div className="detail-info-grid-2">
+              <div className="detail-info-card">
+                <div className="detail-info-label">Monthly Parking Revenue</div>
+                <div className="detail-info-value">{d.parking} <span style={{fontSize:12,color:'#94a3b8'}}>ⓘ</span></div>
+              </div>
+              <div className="detail-info-card">
+                <div className="detail-info-label">EstiBot Valuation <span style={{fontSize:11,color:'#94a3b8'}}>ⓘ</span></div>
+                <div className="detail-info-link">More information ↗</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT */}
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          {/* Score */}
+          <div className="score-panel">
+            <div className="score-eyebrow">Domain Score</div>
+            <div className="score-title">Brandability Snapshot</div>
+            <div className="score-grid">
+              {d.scores.map(s => (
+                <div key={s.label} className="score-item">
+                  <div className={`score-ring ${s.level}`}>{s.val}</div>
+                  <div className="score-name">{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* Highlights */}
+          <div className="highlights-panel">
+            <div className="highlights-eyebrow">Highlights</div>
+            <div className="highlights-title">Why this domain works</div>
+            {d.highlights.map((h, i) => (
+              <div key={i} className="highlight-item">
+                <div className="highlight-num">{i+1}</div>
+                <div className="highlight-text">{h}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN 3+4: LOGIN + SIGNUP
+═══════════════════════════════════════════ */
+function AuthScreen({ navigate, params }) {
+  const [tab, setTab] = useState('login');
+  const [step, setStep] = useState(1); // login: 1=creds, 2=verify | signup: 1=info, 2=confirm
+  const [form, setForm] = useState({ username:'', password:'', email:'', firstName:'', lastName:'', remember: false });
+
+  const intent = params?.intent || 'login';
+  const domain = params?.domain;
+  const bidAmount = params?.bidAmount;
+
+  function handleLogin(e) {
+    e.preventDefault();
+    // Proceed to bid placed
+    if (intent === 'bid') navigate('success', { domain, bidAmount: bidAmount || 79 });
+    else if (intent === 'cart') navigate('home');
+    else navigate('home');
+  }
+
+  function handleSignup(e) {
+    e.preventDefault();
+    if (step === 1) { setStep(2); return; }
+    if (intent === 'bid') navigate('success', { domain, bidAmount: bidAmount || 79 });
+    else navigate('home');
+  }
+
+  return (
+    <div className="auth-page">
+      <Nav screen="auth" navigate={navigate} />
+      <div className="auth-body">
+        <div className="auth-card">
+          <div className="auth-logo">
+            <span className="logo-snap">Snap</span>
+            <span className="logo-names">NAMES</span>
+          </div>
+
+          {domain && (
+            <div style={{background:'#f0f7ff',border:'1.5px solid #c7ddf8',borderRadius:10,padding:'12px 16px',marginBottom:22,display:'flex',alignItems:'center',gap:10}}>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="#1B5FAD"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z"/></svg>
+              <div>
+                <div style={{fontSize:12,color:'#64748b',fontWeight:500}}>Signing in to place bid on</div>
+                <div style={{fontSize:15,fontWeight:700,color:'#1B5FAD'}}>{domain.name}{domain.ext}</div>
+              </div>
+              {bidAmount && <span className="success-bid-amount" style={{marginLeft:'auto'}}>${bidAmount}.00</span>}
+            </div>
+          )}
+
+          <div className="auth-tabs">
+            <button className={`auth-tab ${tab==='login'?'active':''}`} onClick={() => { setTab('login'); setStep(1); }}>Log In</button>
+            <button className={`auth-tab ${tab==='signup'?'active':''}`} onClick={() => { setTab('signup'); setStep(1); }}>Create Account</button>
+          </div>
+
+          {tab === 'login' && (
+            <form onSubmit={handleLogin}>
+              {step === 1 && (
+                <>
+                  <div className="auth-title">Welcome back</div>
+                  <div className="auth-subtitle">Log in using your SnapNames account</div>
+                  <div className="form-group">
+                    <label className="form-label">Username</label>
+                    <input className="form-input" type="text" placeholder="Enter your username" value={form.username} onChange={e => setForm({...form, username: e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Password</label>
+                    <input className="form-input" type="password" placeholder="Enter your password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} />
+                  </div>
+                  <div className="form-options">
+                    <label className="form-check">
+                      <input type="checkbox" checked={form.remember} onChange={e => setForm({...form, remember: e.target.checked})} />
+                      Remember me on this device
+                    </label>
+                    <span className="form-link">Forgot Password?</span>
+                  </div>
+                  <button className="form-submit" type="submit">
+                    {intent === 'bid' ? 'Log In & Place Bid' : 'Log In'}
+                  </button>
+                  <div className="form-create">
+                    Don't have an account? <span className="form-link" onClick={() => { setTab('signup'); setStep(1); }}>Create an Account</span>
+                  </div>
+                </>
+              )}
+            </form>
+          )}
+
+          {tab === 'signup' && (
+            <form onSubmit={handleSignup}>
+              {step === 1 && (
+                <>
+                  <div className="auth-title">Create your account</div>
+                  <div className="auth-subtitle">Join millions of domain investors on SnapNames</div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">First Name</label>
+                      <input className="form-input" type="text" placeholder="First" value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Last Name</label>
+                      <input className="form-input" type="text" placeholder="Last" value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} />
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Email Address</label>
+                    <input className="form-input" type="email" placeholder="you@example.com" value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Username</label>
+                    <input className="form-input" type="text" placeholder="Choose a username" value={form.username} onChange={e => setForm({...form, username: e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Password</label>
+                    <input className="form-input" type="password" placeholder="Min. 8 characters" value={form.password} onChange={e => setForm({...form, password: e.target.value})} />
+                  </div>
+                  <button className="form-submit" type="submit">Continue</button>
+                  <div className="form-create">
+                    Already have an account? <span className="form-link" onClick={() => { setTab('login'); setStep(1); }}>Log In</span>
+                  </div>
+                </>
+              )}
+              {step === 2 && (
+                <>
+                  <div className="auth-title">Verify your email</div>
+                  <div className="auth-subtitle">We sent a 6-digit code to <strong>{form.email || 'your email'}</strong>. Enter it below to continue.</div>
+                  <div style={{display:'flex',gap:8,justifyContent:'center',margin:'8px 0 20px'}}>
+                    {[0,1,2,3,4,5].map(i => (
+                      <input key={i} className="form-input" type="text" maxLength="1"
+                        style={{width:48,textAlign:'center',fontSize:22,fontWeight:700,padding:'10px 0'}} />
+                    ))}
+                  </div>
+                  <button className="form-submit" type="submit">
+                    {intent === 'bid' ? 'Verify & Place Bid' : 'Verify & Continue'}
+                  </button>
+                  <div className="form-create" style={{marginTop:12}}>
+                    Didn't receive it? <span className="form-link">Resend code</span>
+                  </div>
+                </>
+              )}
+            </form>
+          )}
+        </div>
+      </div>
+      <div className="auth-footer">
+        <div className="auth-footer-links">
+          {['Legal','Privacy Policy','Terms of Use','Cookie Settings','Dispute Policy','DMCA Policy'].map(l => (
+            <span key={l} className="auth-footer-link">{l}</span>
+          ))}
+        </div>
+        <div className="site-footer-copy">© Copyright 2026 SnapNames. All rights reserved.</div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN 5: BID PLACED SUCCESS
+═══════════════════════════════════════════ */
+function SuccessScreen({ navigate, params }) {
+  const domain = params?.domain || doordie;
+  const bidAmount = params?.bidAmount || 79;
+  const confirmNum = 'SN-' + Math.floor(100000 + Math.random() * 900000);
+  const now = new Date().toLocaleString('en-US', { month: 'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  return (
+    <div>
+      <Nav screen="success" navigate={navigate} cartCount={0} />
+      <div className="success-page">
+        <div className="success-card">
+          <div className="success-confetti">🎉</div>
+          <div className="success-icon-wrap">
+            <Icon.Check />
+          </div>
+          <div className="success-title">Bid Placed Successfully!</div>
+          <div className="success-subtitle">
+            You're in the auction for <strong>{domain.name}{domain.ext}</strong>.<br/>
+            We'll notify you if you're outbid so you can respond.
+          </div>
+
+          <div className="success-domain-badge">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="#1B5FAD"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z"/></svg>
+            <div className="success-domain-name">{domain.name}{domain.ext}</div>
+            <span className="success-bid-amount">${bidAmount}.00 bid</span>
+          </div>
+
+          <div className="success-details">
+            <div className="success-detail-row">
+              <span>Confirmation #</span><span>{confirmNum}</span>
+            </div>
+            <div className="success-detail-row">
+              <span>Bid placed</span><span>{now}</span>
+            </div>
+            <div className="success-detail-row">
+              <span>Auction closes</span><span>{domain.expiry || '30-Dec-2026, 12:20 PM EST'}</span>
+            </div>
+            <div className="success-detail-row highlight">
+              <span>Your max bid</span><span>${bidAmount}.00</span>
+            </div>
+            <div className="success-detail-row">
+              <span>Buy Now price</span><span>{domain.buyNow || '$2,000.00'}</span>
+            </div>
+          </div>
+
+          <div className="success-actions">
+            <button className="success-btn primary" onClick={() => navigate('detail', { domain })}>
+              View Domain
+            </button>
+            <button className="success-btn secondary" onClick={() => navigate('home')}>
+              Keep Shopping
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   ROOT ROUTER
+═══════════════════════════════════════════ */
+function App() {
+  const [screen, setScreen] = useState('home');
+  const [params, setParams] = useState({});
+
+  function navigate(to, p = {}) {
+    setScreen(to);
+    setParams(p);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (screen === 'home')    return <HomeScreen    navigate={navigate} />;
+  if (screen === 'detail')  return <DetailScreen  navigate={navigate} domain={params.domain} />;
+  if (screen === 'login')   return <AuthScreen    navigate={navigate} params={params} />;
+  if (screen === 'success') return <SuccessScreen navigate={navigate} params={params} />;
+  return <HomeScreen navigate={navigate} />;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
